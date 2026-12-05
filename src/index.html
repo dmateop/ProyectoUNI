@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commerce Regression QA</title>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">QA local-first · Fase 1</p>
+        <h1>Commerce Regression QA</h1>
+      </div>
+      <span class="mode-badge">DEMO · SIN RED</span>
+    </header>
+
+    <nav class="tabs" aria-label="Secciones">
+      <button class="tab active" data-view="editor">Editor</button>
+      <button class="tab" data-view="regressions">Regresiones</button>
+      <button class="tab" data-view="results">Resultados</button>
+      <button class="tab" data-view="settings">Configuración</button>
+    </nav>
+
+    <main>
+      <section class="service-toolbar" aria-label="Configuración de regresión">
+        <label for="service-select">Servicio</label>
+        <select id="service-select"></select>
+        <span id="profile-label" class="muted">Perfil DEMO</span>
+      </section>
+
+      <section id="view-editor" class="view active">
+        <div class="section-heading">
+          <div>
+            <h2>Datos sintéticos</h2>
+            <p>
+              Una fila representa un registro local. Edita las celdas y
+              selecciona filas para preparar una regresión.
+            </p>
+          </div>
+          <div class="button-row">
+            <button id="add-row">Agregar fila</button>
+            <button id="duplicate-row">Duplicar selección</button>
+            <button id="delete-row" class="secondary">
+              Eliminar selección
+            </button>
+          </div>
+        </div>
+        <div class="button-row import-row">
+          <button id="import-data" class="secondary">Importar CSV/XLSX</button>
+          <button id="paste-tsv" class="secondary">Pegar TSV</button>
+          <button id="save-data" class="secondary">Guardar datos</button>
+          <button id="export-json" class="secondary">Exportar JSON</button>
+          <span id="row-count" class="muted"></span>
+        </div>
+        <div
+          id="grid"
+          class="data-grid"
+          aria-label="Tabla de datos sintéticos"
+        ></div>
+      </section>
+
+      <section id="view-regressions" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>Preparar y ejecutar</h2>
+            <p>
+              La simulación DEMO no abre conexiones de red. Los requisitos
+              incompletos bloquean el lote antes de ejecutarlo.
+            </p>
+          </div>
+        </div>
+        <div class="run-card">
+          <p><strong>Modo:</strong> DEMO local (MockExecutor).</p>
+          <p><strong>Servicio:</strong> <span id="run-service"></span></p>
+          <p>
+            <strong>Filas seleccionadas:</strong>
+            <span id="selected-count">0</span>
+          </p>
+          <div class="button-row">
+            <button id="run-demo" class="primary">
+              Preparar lote y simular
+            </button>
+            <button id="cancel-run" class="secondary" disabled>Cancelar</button>
+          </div>
+          <progress id="progress" max="1" value="0"></progress>
+          <p id="progress-label" role="status">Sin ejecución activa.</p>
+          <ul id="validation-issues" class="validation-issues"></ul>
+        </div>
+      </section>
+
+      <section id="view-results" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>Resultados locales</h2>
+            <p>
+              Los resultados DEMO están simulados. No contienen peticiones,
+              credenciales ni cuerpos de respuesta.
+            </p>
+          </div>
+          <div class="button-row">
+            <button id="export-report" class="secondary" disabled>
+              Exportar reporte HTML/JSON
+            </button>
+            <button id="export-excel" class="secondary">Exportar Excel</button>
+          </div>
+        </div>
+        <div id="result-summary" class="result-summary muted">
+          Aún no hay resultados.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fila</th>
+                <th>Operación</th>
+                <th>Estado</th>
+                <th>HTTP</th>
+                <th>Duración (ms)</th>
+                <th>Aserciones</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view" hidden>
+        <h2>Configuración y límites</h2>
+        <dl class="settings-list">
+          <dt>Ambiente</dt>
+          <dd>DEMO sin red</dd>
+          <dt>Perfil local</dt>
+          <dd id="data-directory">Cargando…</dd>
+          <dt>Protección de secretos</dt>
+          <dd>
+            Sin secretos persistidos; safeStorage:
+            <span id="safe-storage-state">Cargando…</span>
+          </dd>
+          <dt>APIs reales</dt>
+          <dd>Deshabilitadas en esta fase.</dd>
+        </dl>
+        <p class="notice">
+          No se ejecutan colecciones importadas. Los metadatos de demostración
+          son parciales y requieren conciliación con contratos aprobados antes
+          de habilitar una API real.
+        </p>
+        <p class="muted">
+          Terminales y registro de nuevas llaves están pendientes. La
+          comparación de líneas base, decodificación QR específica y
+          validaciones Oracle/logs se reservan para una fase futura.
+        </p>
+      </section>
+    </main>
+
+    <p id="notification" class="notification" role="alert" hidden></p>
+    <dialog id="tsv-dialog">
+      <form method="dialog" class="dialog-content">
+        <h2>Importar texto TSV</h2>
+        <p>
+          Pega valores separados por tabuladores, en el orden de las columnas
+          visibles. Las filas nuevas son locales.
+        </p>
+        <textarea id="tsv-input" rows="8" spellcheck="false"></textarea>
+        <div class="button-row">
+          <button id="confirm-tsv" value="import" class="primary">
+            Agregar filas
+          </button>
+          <button value="cancel" class="secondary">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
